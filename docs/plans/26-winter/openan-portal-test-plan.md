@@ -1,6 +1,6 @@
 # openan-portal (Unified Web Framework, Pluggable Portal) Test Plan
 
-> Version: v0.6 | Date: 2026-12-17 | Author: Integration Testing WG | Review status: Pending review
+> Version: v0.7 | Date: 2026-12-17 | Author: Integration Testing WG | Review status: Pending review
 > Related feature proposal: [orchestration-center#77](https://github.com/project-openan/orchestration-center/issues/77) | Tracking issue: [integration-test#12](https://github.com/project-openan/integration-test/issues/12) | Version milestone: `26-winter`
 > Component repository: `openan-portal` (npm workspace root package name `openan-website`)
 > Archive path: `docs/plans/26-winter/` (merged via PR after review approval)
@@ -15,6 +15,7 @@
 | v0.4 | 2026-12-01 | Integration Testing WG | Add execution replay and statistics acceptance for the `ef207f0` source baseline (37 → 40 cases), including two product gaps to clear before acceptance |
 | v0.5 | 2026-12-17 | Integration Testing WG | Re-baseline the source gaps against `v1.2.0`: per-user plugin preferences (`/auth/plugins`), manifest `permissions` validation/enforcement, and execution replay/statistics are implemented; guest browsing and user-management mutations remain open |
 | v0.6 | 2026-12-17 | Integration Testing WG | Close the remaining source gaps after orchestration-center #248 (user-management mutations) and #250 (opt-in read-only guest browsing); add `portal-shell-010` for the guest flow and update the case counts |
+| v0.7 | 2026-12-17 | Integration Testing WG | Run the full 42-case Playwright FIT on the openan-portal v1.2.0 release build (`e614d4a`, PR #121) against orchestration-center `5d4778e` and registry-center `2e20b2b`: 42 cases / 43 test invocations passed, 0 failures. The Nginx proxy case ran separately with test-owned HTTP upstreams; add the FIT report. |
 
 ---
 
@@ -173,7 +174,7 @@ Every case must carry the full set of labels in code: `feature=openan-portal`, `
 
 Cases are carried in the 16-column CSV archived in the same directory: [`testcases-openan-portal.csv`](testcases-openan-portal.csv) — **42 cases** total: `portal-shell` 10, `subapp-mount` 13, `plugin-registry` 15, `execution-replay` 2 and `execution-statistics` 2; priority split P0 9 / P1 25 / P2 8; case-type split Functional 32 / Exception 10. The runtime navigation baseline for every navigation assertion is **5 flat + 3 group buttons / 10 menu leaves / 8 buttons** (`openan-portal@b30ab74905`, 2026-12-01): a case derives the button/leaf set from the enabled manifests and re-baselines the expected numbers only when a manifest changes, so a stale flat count cannot silently pass. P0/P1 rows all carry the tracking issue link for requirement traceability; the five navigation cases rewritten in v0.3 and the new navigation cases repeat the baseline at the end of their `Notes`. Every row ends with a cleanup step that also asserts the restored state (session cleared, fixture AgentCard deleted and re-queried as 404, plugin re-enabled, interception removed).
 
-The execution replay fixture uses center-issued details, including final task summaries, stable task attribution and incomplete history. The portal source now includes `plugins/execution-center/src/history-replay.js` and `execution_statistics/index.jsx`; both cases still need a green run against the release build before they are reported as passed.
+The execution replay fixture uses center-issued details, including final task summaries, stable task attribution and incomplete history. The portal source includes `plugins/execution-center/src/history-replay.js` and `execution_statistics/index.jsx`; both cases passed on the v1.2.0 release build in the 2026-12-17 FIT run. The live replay case requires `workflow-engine-sdk-python` 1.0.0.
 
 ### 5.5 Case Design Requirements
 
@@ -268,7 +269,7 @@ See `e2e/.env.template` at the repository root; the variables newly introduced b
 | Case table and plan refresh to `openan-portal@b30ab74905` | 2026-12-01 | Integration Testing WG | v0.3 plan + 37-case CSV (5 navigation cases rewritten, 9 cases added) |
 | Automation implemented | 2026-12-04 | Integration Testing WG | `e2e-frontend/openan-portal/` specs, `smoke` green |
 | TRR review | 2026-12-09 | Integration Testing WG | TRR conclusion (Test Checklist Chapter 1) |
-| FIT full run + self-test report | 2026-12-18 | Integration Testing WG | Report in `docs/reports/26-winter/` |
+| FIT full run + self-test report | 2026-12-17 | Integration Testing WG | 42/42 cases and 43/43 test invocations passed on the v1.2.0 release build; report at `docs/reports/26-winter/openan-portal-test-report.md` |
 
 Dates are targets for the `26-winter` window and will be confirmed with the Integration Testing WG.
 
@@ -303,7 +304,7 @@ Dates are targets for the `26-winter` window and will be confirmed with the Inte
 | Test plan (this document) | `docs/plans/26-winter/openan-portal-test-plan.md` |
 | Case table CSV (42 cases) | `docs/plans/26-winter/testcases-openan-portal.csv` |
 | Test code (Playwright, `language_profile:js`) | `e2e-frontend/openan-portal/` |
-| Test report | `docs/reports/26-winter/` (template: [test-report-template.md](../../templates/test-report-template.md)) |
+| Test report | `docs/reports/26-winter/openan-portal-test-report.md` |
 
 ---
 
